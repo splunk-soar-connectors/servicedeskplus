@@ -369,7 +369,7 @@ class ServicedeskplusConnector(BaseConnector):
             self.save_artifacts(ticket_artifacts)
 
         ticket_container = self._create_ticket_container_json(ticket)
-        ret_val, message, container_id = self.save_container(ticket_container)
+        ret_val, _message, container_id = self.save_container(ticket_container)
 
         if not ret_val:
             self.debug_print(consts.SDP_ERR_CONTAINER_FAILURE)
@@ -758,7 +758,7 @@ class ServicedeskplusConnector(BaseConnector):
 
         self.save_progress("Connecting to endpoint")
         # make rest call
-        ret_val, response = self._make_rest_call(consts.API_GET_REQUESTS, action_result, params=None)
+        ret_val, _response = self._make_rest_call(consts.API_GET_REQUESTS, action_result, params=None)
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
