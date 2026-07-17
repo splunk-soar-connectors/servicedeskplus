@@ -514,7 +514,9 @@ class ServicedeskplusConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        request_id = param.get("request_id")
+        ret_val, request_id = self._validate_integer(action_result, param.get("request_id"), "request_id")
+        if phantom.is_fail(ret_val):
+            return action_result.get_status()
 
         query = self.get_query_params(json.loads(param["fields"]))
         data = {"input_data": f"{query}"}
@@ -571,7 +573,9 @@ class ServicedeskplusConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        request_id = param.get("request_id")
+        ret_val, request_id = self._validate_integer(action_result, param.get("request_id"), "request_id")
+        if phantom.is_fail(ret_val):
+            return action_result.get_status()
 
         # NOTE URL changes for Cloud data centres
         delete_endpoint = consts.API_DELETE_ENDPOINT["onprem"] if self._onprem else consts.API_DELETE_ENDPOINT["cloud"]
@@ -599,7 +603,9 @@ class ServicedeskplusConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        request_id = param.get("request_id")
+        ret_val, request_id = self._validate_integer(action_result, param.get("request_id"), "request_id")
+        if phantom.is_fail(ret_val):
+            return action_result.get_status()
         request_fields = json.loads(param["fields"])
 
         # NOTE URL changes for Cloud data centres
@@ -632,7 +638,9 @@ class ServicedeskplusConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        request_id = param.get("request_id")
+        ret_val, request_id = self._validate_integer(action_result, param.get("request_id"), "request_id")
+        if phantom.is_fail(ret_val):
+            return action_result.get_status()
         input_data = {
             "request": {
                 "closure_info": {
@@ -674,7 +682,9 @@ class ServicedeskplusConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        request_id = param.get("request_id")
+        ret_val, request_id = self._validate_integer(action_result, param.get("request_id"), "request_id")
+        if phantom.is_fail(ret_val):
+            return action_result.get_status()
 
         # make rest call
         ret_val, response = self._make_rest_call(f"{consts.API_GET_REQUESTS}/{request_id}/link_requests", action_result)
@@ -701,7 +711,9 @@ class ServicedeskplusConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        request_id = param.get("request_id")
+        ret_val, request_id = self._validate_integer(action_result, param.get("request_id"), "request_id")
+        if phantom.is_fail(ret_val):
+            return action_result.get_status()
 
         # make rest call
         ret_val, response = self._make_rest_call(f"{consts.API_GET_REQUESTS}/{request_id}/resolutions", action_result)
@@ -725,7 +737,9 @@ class ServicedeskplusConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        request_id = param.get("request_id")
+        ret_val, request_id = self._validate_integer(action_result, param.get("request_id"), "request_id")
+        if phantom.is_fail(ret_val):
+            return action_result.get_status()
         query = {"resolution": {"content": param.get("content"), "add_to_linked_requests": param.get("add_to_linked_requests", False)}}
         data = {"input_data": f"{query}"}
 
