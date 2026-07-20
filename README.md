@@ -1,7 +1,7 @@
 # ServiceDeskPlus
 
 Publisher: Splunk Inc. <br>
-Connector Version: 1.0.2 <br>
+Connector Version: 2.0.0 <br>
 Product Vendor: ManageEngine <br>
 Product Name: ServiceDeskPlus <br>
 Minimum Product Version: 6.3.0
