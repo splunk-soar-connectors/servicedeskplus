@@ -145,5 +145,4 @@ SDP_ERR_NO_VALUE = "Could not extract value '{value}' from fetched requests."
 SDP_ERR_NOT_IMPLEMENTED = "Integration with ManageEngine ServiceDesk Plus Cloud not available yet."
 
 # JSON returned from ManageEngine
-# SDP_JSON_ACCESS_TOKEN = "access_token"
 SDP_JSON_LIST_INFO = "list_info"
