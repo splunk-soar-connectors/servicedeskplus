@@ -96,16 +96,24 @@ class ServicedeskplusConnector(BaseConnector):
         if parameter is not None:
             try:
                 if not float(parameter).is_integer():
-                    return action_result.set_status(phantom.APP_ERROR, consts.SDP_VALID_INT_MSG.format(param=key)), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, consts.SDP_VALID_INT_MSG.format(param=key)
+                    ), None
 
                 parameter = int(parameter)
             except:
-                return action_result.set_status(phantom.APP_ERROR, consts.SDP_VALID_INT_MSG.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, consts.SDP_VALID_INT_MSG.format(param=key)
+                ), None
 
             if parameter < 0:
-                return action_result.set_status(phantom.APP_ERROR, consts.SDP_NON_NEG_INT_MSG.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, consts.SDP_NON_NEG_INT_MSG.format(param=key)
+                ), None
             if not allow_zero and parameter == 0:
-                return action_result.set_status(phantom.APP_ERROR, consts.SDP_NON_NEG_NON_ZERO_INT_MSG.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, consts.SDP_NON_NEG_NON_ZERO_INT_MSG.format(param=key)
+                ), None
 
         return phantom.APP_SUCCESS, parameter
 
@@ -113,7 +121,12 @@ class ServicedeskplusConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, consts.SDP_ERR_EMPTY_RESPONSE.format(code=response.status_code)), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, consts.SDP_ERR_EMPTY_RESPONSE.format(code=response.status_code)
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
@@ -142,7 +155,11 @@ class ServicedeskplusConnector(BaseConnector):
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             return RetVal(
-                action_result.set_status(phantom.APP_ERROR, consts.SDP_ERR_UNABLE_TO_PARSE_JSON_RESPONSE.format(error=error_message)), None
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    consts.SDP_ERR_UNABLE_TO_PARSE_JSON_RESPONSE.format(error=error_message),
+                ),
+                None,
             )
 
         # Please specify the status codes here
@@ -150,7 +167,9 @@ class ServicedeskplusConnector(BaseConnector):
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), resp_json)
 
@@ -196,7 +215,9 @@ class ServicedeskplusConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         # Create a URL to connect to
         url = self._base_url + endpoint
@@ -211,7 +232,8 @@ class ServicedeskplusConnector(BaseConnector):
             )
         except Exception as e:
             error_text = consts.SDP_EXCEPTION_ERR_MSG.format(
-                msg=consts.SDP_ERR_CONNECTIVITY_FAILURE, error=self._get_error_message_from_exception(e)
+                msg=consts.SDP_ERR_CONNECTIVITY_FAILURE,
+                error=self._get_error_message_from_exception(e),
             )
             return RetVal(action_result.set_status(phantom.APP_ERROR, error_text), resp_json)
 
@@ -221,7 +243,9 @@ class ServicedeskplusConnector(BaseConnector):
         if not value:
             return {}
         try:
-            if value[0] == "{" and value[-1] == "}":  # check if the user entered a dict as the value
+            if (
+                value[0] == "{" and value[-1] == "}"
+            ):  # check if the user entered a dict as the value
                 return ast.literal_eval(value)
 
             fields = value.split(",")
@@ -349,7 +373,9 @@ class ServicedeskplusConnector(BaseConnector):
             "name": self._gen_ticket_container_title(ticket),
             "label": self.get_config().get("ingest", {}).get("container_label"),
             "source_data_identifier": ticket[consts.SDP_TICKET_JSON_ID],
-            "description": ticket["short_description"] if "short_description" in ticket else ticket["description"],
+            "description": ticket["short_description"]
+            if "short_description" in ticket
+            else ticket["description"],
             "data": json.dumps(ticket),
         }
         return ticket_container
@@ -384,14 +410,21 @@ class ServicedeskplusConnector(BaseConnector):
         """Retrieves the last updated time of a single ticket"""
         search_criteria = [{"field": "id", "value": f"{ticket_id}", "condition": "eq"}]
 
-        list_info = {"list_info": {"search_criteria": search_criteria, "fields_required": ["last_updated_time"]}}
+        list_info = {
+            "list_info": {
+                "search_criteria": search_criteria,
+                "fields_required": ["last_updated_time"],
+            }
+        }
 
         params = {"input_data": f"{list_info}"}
 
         self.debug_print(f"Parameters {params}")
 
         # make rest call
-        ret_val, response = self._make_rest_call(consts.API_GET_REQUESTS, action_result, params=params)
+        ret_val, response = self._make_rest_call(
+            consts.API_GET_REQUESTS, action_result, params=params
+        )
 
         if phantom.is_fail(ret_val) or "requests" not in response:
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -447,7 +480,12 @@ class ServicedeskplusConnector(BaseConnector):
 
         search_criteria = [
             {"field": "last_updated_time", "value": f"{time_from}", "condition": "gte"},
-            {"field": "created_time", "condition": "gte", "value": f"{time_from}", "logical_operator": "OR"},
+            {
+                "field": "created_time",
+                "condition": "gte",
+                "value": f"{time_from}",
+                "logical_operator": "OR",
+            },
         ]
 
         list_info = {
@@ -459,7 +497,9 @@ class ServicedeskplusConnector(BaseConnector):
         }
 
         # make rest call
-        ret_val, requests = self._make_paginated_call(consts.API_GET_REQUESTS, action_result, list_info, limit)
+        ret_val, requests = self._make_paginated_call(
+            consts.API_GET_REQUESTS, action_result, list_info, limit
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -488,7 +528,9 @@ class ServicedeskplusConnector(BaseConnector):
 
         try:
             # make rest call
-            ret_val, requests = self._make_paginated_call(consts.API_GET_REQUESTS, action_result, list_info)
+            ret_val, requests = self._make_paginated_call(
+                consts.API_GET_REQUESTS, action_result, list_info
+            )
             if phantom.is_fail(ret_val):
                 # the call to the 3rd party device or service failed, action result should contain all the error details
                 # for now the return is commented out, but after implementation, return from here
@@ -497,7 +539,9 @@ class ServicedeskplusConnector(BaseConnector):
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             self.debug_print(consts.SDP_ERR_FETCHING_TICKETS.format(error=error_message))
-            return action_result.set_status(phantom.APP_ERROR, consts.SDP_ERR_FETCHING_TICKETS.format(error=error_message))
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.SDP_ERR_FETCHING_TICKETS.format(error=error_message)
+            )
 
         self.save_progress(consts.SDP_SUCCESS_MSG)
 
@@ -514,7 +558,9 @@ class ServicedeskplusConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        ret_val, request_id = self._validate_integer(action_result, param.get("request_id"), "request_id")
+        ret_val, request_id = self._validate_integer(
+            action_result, param.get("request_id"), "request_id"
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -522,7 +568,9 @@ class ServicedeskplusConnector(BaseConnector):
         data = {"input_data": f"{query}"}
 
         # make rest call
-        ret_val, response = self._make_rest_call(f"{consts.API_GET_REQUESTS}/{request_id}", action_result, data=data, method="put")
+        ret_val, response = self._make_rest_call(
+            f"{consts.API_GET_REQUESTS}/{request_id}", action_result, data=data, method="put"
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -548,7 +596,9 @@ class ServicedeskplusConnector(BaseConnector):
         data = {"input_data": f"{query}"}
 
         # make rest call
-        ret_val, response = self._make_rest_call(consts.API_GET_REQUESTS, action_result, data=data, method="post")
+        ret_val, response = self._make_rest_call(
+            consts.API_GET_REQUESTS, action_result, data=data, method="post"
+        )
 
         # Add the response into the data section
         action_result.add_data(response)
@@ -567,18 +617,26 @@ class ServicedeskplusConnector(BaseConnector):
         summary = action_result.set_summary({})
         summary["new_request_id"] = request_id
 
-        return action_result.set_status(phantom.APP_SUCCESS, f"Successfully created ticket {request_id}")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, f"Successfully created ticket {request_id}"
+        )
 
     def _handle_delete_ticket(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        ret_val, request_id = self._validate_integer(action_result, param.get("request_id"), "request_id")
+        ret_val, request_id = self._validate_integer(
+            action_result, param.get("request_id"), "request_id"
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         # NOTE URL changes for Cloud data centres
-        delete_endpoint = consts.API_DELETE_ENDPOINT["onprem"] if self._onprem else consts.API_DELETE_ENDPOINT["cloud"]
+        delete_endpoint = (
+            consts.API_DELETE_ENDPOINT["onprem"]
+            if self._onprem
+            else consts.API_DELETE_ENDPOINT["cloud"]
+        )
         url = f"{consts.API_GET_REQUESTS}/{request_id}{delete_endpoint}"
 
         # make rest call
@@ -603,13 +661,19 @@ class ServicedeskplusConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        ret_val, request_id = self._validate_integer(action_result, param.get("request_id"), "request_id")
+        ret_val, request_id = self._validate_integer(
+            action_result, param.get("request_id"), "request_id"
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
         request_fields = json.loads(param["fields"])
 
         # NOTE URL changes for Cloud data centres
-        assign_endpoint = consts.API_ASSIGN_ENDPOINT["onprem"] if self._onprem else consts.API_ASSIGN_ENDPOINT["cloud"]
+        assign_endpoint = (
+            consts.API_ASSIGN_ENDPOINT["onprem"]
+            if self._onprem
+            else consts.API_ASSIGN_ENDPOINT["cloud"]
+        )
         url = f"{consts.API_GET_REQUESTS}/{request_id}/{assign_endpoint}"
 
         query = self.get_query_params(request_fields)
@@ -625,7 +689,11 @@ class ServicedeskplusConnector(BaseConnector):
 
         if phantom.is_fail(ret_val):
             message = response_status["messages"][0]
-            msg = f"'{message['field']}' value does not exist or not in use or user cannot set the value" if "field" in message else ""
+            msg = (
+                f"'{message['field']}' value does not exist or not in use or user cannot set the value"
+                if "field" in message
+                else ""
+            )
             # the call to the 3rd party device or service failed, action result should contain all the error details
             # for now the return is commented out, but after implementation, return from here
             self.save_progress(f"{action_result.get_message()}")
@@ -638,7 +706,9 @@ class ServicedeskplusConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        ret_val, request_id = self._validate_integer(action_result, param.get("request_id"), "request_id")
+        ret_val, request_id = self._validate_integer(
+            action_result, param.get("request_id"), "request_id"
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
         input_data = {
@@ -655,7 +725,11 @@ class ServicedeskplusConnector(BaseConnector):
             input_data["request"]["closure_info"]["closure_code"] = {"name": param.get("code")}
 
         # NOTE URL changes for Cloud data centres
-        close_endpoint = consts.API_CLOSE_ENDPOINT["onprem"] if self._onprem else consts.API_CLOSE_ENDPOINT["cloud"]
+        close_endpoint = (
+            consts.API_CLOSE_ENDPOINT["onprem"]
+            if self._onprem
+            else consts.API_CLOSE_ENDPOINT["cloud"]
+        )
         url = f"{consts.API_GET_REQUESTS}/{request_id}/{close_endpoint}"
 
         data = {"input_data": f"{input_data}"}
@@ -682,12 +756,16 @@ class ServicedeskplusConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        ret_val, request_id = self._validate_integer(action_result, param.get("request_id"), "request_id")
+        ret_val, request_id = self._validate_integer(
+            action_result, param.get("request_id"), "request_id"
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         # make rest call
-        ret_val, response = self._make_rest_call(f"{consts.API_GET_REQUESTS}/{request_id}/link_requests", action_result)
+        ret_val, response = self._make_rest_call(
+            f"{consts.API_GET_REQUESTS}/{request_id}/link_requests", action_result
+        )
 
         # Add the response into the data section
         action_result.add_data(response)
@@ -704,19 +782,24 @@ class ServicedeskplusConnector(BaseConnector):
         summary["num_linked_tickets"] = len(response["link_requests"])
 
         return action_result.set_status(
-            phantom.APP_SUCCESS, f"Successfully fetched [{summary['num_linked_tickets']}] tickets linked to ticket [{request_id}]"
+            phantom.APP_SUCCESS,
+            f"Successfully fetched [{summary['num_linked_tickets']}] tickets linked to ticket [{request_id}]",
         )
 
     def _handle_get_ticket_resolution(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        ret_val, request_id = self._validate_integer(action_result, param.get("request_id"), "request_id")
+        ret_val, request_id = self._validate_integer(
+            action_result, param.get("request_id"), "request_id"
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         # make rest call
-        ret_val, response = self._make_rest_call(f"{consts.API_GET_REQUESTS}/{request_id}/resolutions", action_result)
+        ret_val, response = self._make_rest_call(
+            f"{consts.API_GET_REQUESTS}/{request_id}/resolutions", action_result
+        )
 
         # Add the response into the data section
         action_result.add_data(response)
@@ -731,20 +814,34 @@ class ServicedeskplusConnector(BaseConnector):
 
         action_result.set_summary({})
 
-        return action_result.set_status(phantom.APP_SUCCESS, f"Successfully fetched resolution for ticket [{request_id}]")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, f"Successfully fetched resolution for ticket [{request_id}]"
+        )
 
     def _handle_set_ticket_resolution(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        ret_val, request_id = self._validate_integer(action_result, param.get("request_id"), "request_id")
+        ret_val, request_id = self._validate_integer(
+            action_result, param.get("request_id"), "request_id"
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
-        query = {"resolution": {"content": param.get("content"), "add_to_linked_requests": param.get("add_to_linked_requests", False)}}
+        query = {
+            "resolution": {
+                "content": param.get("content"),
+                "add_to_linked_requests": param.get("add_to_linked_requests", False),
+            }
+        }
         data = {"input_data": f"{query}"}
 
         # make rest call
-        ret_val, response = self._make_rest_call(f"{consts.API_GET_REQUESTS}/{request_id}/resolutions", action_result, method="post", data=data)
+        ret_val, response = self._make_rest_call(
+            f"{consts.API_GET_REQUESTS}/{request_id}/resolutions",
+            action_result,
+            method="post",
+            data=data,
+        )
 
         # Add the response into the data section
         action_result.add_data(response)
@@ -759,7 +856,9 @@ class ServicedeskplusConnector(BaseConnector):
 
         action_result.set_summary({})
 
-        return action_result.set_status(phantom.APP_SUCCESS, f"Successfully added a resolution for ticket [{request_id}]")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, f"Successfully added a resolution for ticket [{request_id}]"
+        )
 
     def _handle_test_connectivity(self, param):
         # Add an action result object to self (BaseConnector) to represent the action for this param
@@ -772,7 +871,9 @@ class ServicedeskplusConnector(BaseConnector):
 
         self.save_progress("Connecting to endpoint")
         # make rest call
-        ret_val, _response = self._make_rest_call(consts.API_GET_REQUESTS, action_result, params=None)
+        ret_val, _response = self._make_rest_call(
+            consts.API_GET_REQUESTS, action_result, params=None
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -802,7 +903,9 @@ class ServicedeskplusConnector(BaseConnector):
 
             # Integer validation for 'maximum containers' configuration parameter
             max_tickets = param[phantom.APP_JSON_CONTAINER_COUNT]
-            ret_val, max_tickets = self._validate_integer(action_result, max_tickets, consts.SDP_CONTAINER_COUNT_KEY)
+            ret_val, max_tickets = self._validate_integer(
+                action_result, max_tickets, consts.SDP_CONTAINER_COUNT_KEY
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
             last_run = backfill
@@ -821,12 +924,16 @@ class ServicedeskplusConnector(BaseConnector):
         try:
             ret_val, tickets = self._retrieve_tickets(action_result, last_run, max_tickets)
             if phantom.is_fail(ret_val):
-                self.debug_print(consts.SDP_ERR_FETCHING_TICKETS.format(error=action_result.get_message()))
+                self.debug_print(
+                    consts.SDP_ERR_FETCHING_TICKETS.format(error=action_result.get_message())
+                )
                 return action_result.get_status()
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             self.debug_print(consts.SDP_ERR_FETCHING_TICKETS.format(error=error_message))
-            return action_result.set_status(phantom.APP_ERROR, consts.SDP_ERR_FETCHING_TICKETS.format(error=error_message))
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.SDP_ERR_FETCHING_TICKETS.format(error=error_message)
+            )
 
         self.debug_print(f"Total tickets fetched: {len(tickets)}")
         self.save_progress(f"Total tickets fetched: {len(tickets)}")
@@ -834,13 +941,18 @@ class ServicedeskplusConnector(BaseConnector):
             # Adding info about ticket last updated time.
             # This info is surprisingly not automatically returned by the API
             try:
-                ret_val, last_updated_on = self._get_ticket_last_updated_time(action_result, ticket["id"])
+                ret_val, last_updated_on = self._get_ticket_last_updated_time(
+                    action_result, ticket["id"]
+                )
                 if phantom.is_fail(ret_val):
                     return action_result.get_status()
             except Exception as e:
                 error_message = self._get_error_message_from_exception(e)
                 return action_result.set_status(
-                    phantom.APP_ERROR, consts.SDP_ERR_FETCHING_TICKET.format(error=error_message, ticket_id=ticket["id"])
+                    phantom.APP_ERROR,
+                    consts.SDP_ERR_FETCHING_TICKET.format(
+                        error=error_message, ticket_id=ticket["id"]
+                    ),
                 )
             ticket["last_updated_time"] = last_updated_on[0]["last_updated_time"]
             self._save_ticket_container(action_result, ticket)

@@ -20,14 +20,38 @@ SDP_TICKET_ARTIFACT_LABEL = "servicedeskplus_ticket"
 SDP_TICKET_JSON_ID = "id"
 
 SDP_DATA_CENTERS = {
-    "United States": {"base_url": "https://sdpondemand.manageengine.com", "oauth": "https://accounts.zoho.com/oauth/v2/token"},
-    "Europe": {"base_url": "https://sdpondemand.manageengine.eu", "oauth": "https://accounts.zoho.eu/oauth/v2/token"},
-    "India": {"base_url": "https://sdpondemand.manageengine.in", "oauth": "https://accounts.zoho.in/oauth/v2/token"},
-    "China": {"base_url": "https://servicedeskplus.cn", "oauth": "https://accounts.zoho.com.cn/oauth/v2/token"},
-    "Australia": {"base_url": "https://servicedeskplus.net.au", "oauth": "https://accounts.zoho.com.au/oauth/v2/token"},
-    "Japan": {"base_url": "https://servicedeskplus.jp", "oauth": "https://accounts.zoho.com.jp/oauth/v2/token"},
-    "Canada": {"base_url": "https://servicedeskplus.ca", "oauth": "https://accounts.zoho.ca/oauth/v2/token"},
-    "United Kingdom": {"base_url": "https://servicedeskplus.uk", "oauth": "https://accounts.zoho.uk/oauth/v2/token"},
+    "United States": {
+        "base_url": "https://sdpondemand.manageengine.com",
+        "oauth": "https://accounts.zoho.com/oauth/v2/token",
+    },
+    "Europe": {
+        "base_url": "https://sdpondemand.manageengine.eu",
+        "oauth": "https://accounts.zoho.eu/oauth/v2/token",
+    },
+    "India": {
+        "base_url": "https://sdpondemand.manageengine.in",
+        "oauth": "https://accounts.zoho.in/oauth/v2/token",
+    },
+    "China": {
+        "base_url": "https://servicedeskplus.cn",
+        "oauth": "https://accounts.zoho.com.cn/oauth/v2/token",
+    },
+    "Australia": {
+        "base_url": "https://servicedeskplus.net.au",
+        "oauth": "https://accounts.zoho.com.au/oauth/v2/token",
+    },
+    "Japan": {
+        "base_url": "https://servicedeskplus.jp",
+        "oauth": "https://accounts.zoho.com.jp/oauth/v2/token",
+    },
+    "Canada": {
+        "base_url": "https://servicedeskplus.ca",
+        "oauth": "https://accounts.zoho.ca/oauth/v2/token",
+    },
+    "United Kingdom": {
+        "base_url": "https://servicedeskplus.uk",
+        "oauth": "https://accounts.zoho.uk/oauth/v2/token",
+    },
 }
 
 REQUEST_FIELDS = [
@@ -81,7 +105,9 @@ API_ASSIGN_ENDPOINT = {"onprem": "assign", "cloud": "_assign"}
 API_CLOSE_ENDPOINT = {"onprem": "close", "cloud": "_close"}
 
 # Constants relating to 'get_error_message_from_exception'
-ERR_MSG_UNAVAILABLE = "Error message unavailable. Please check the asset configuration and|or action parameters."
+ERR_MSG_UNAVAILABLE = (
+    "Error message unavailable. Please check the asset configuration and|or action parameters."
+)
 PARSE_ERR_MSG = "Unable to parse the error message. Please check the asset configuration and|or action parameters."
 
 # Constants relating to 'validate_integer'
@@ -102,8 +128,10 @@ SDP_ERR_UNABLE_TO_PARSE_HTML_RESPONSE = "Unable to parse HTML response. {error}"
 SDP_ERR_UNABLE_TO_PARSE_JSON_RESPONSE = "Unable to parse response as JSON. {error}"
 SDP_ERR_CONNECTIVITY_FAILURE = "Failed to connect to server"
 SDP_EXCEPTION_ERR_MSG = "{msg}. {error}"
-SDP_ERR_ILLEGAL_FORMAT = "Illegal {name} format. Input format should be a string of key and value separated by: \
+SDP_ERR_ILLEGAL_FORMAT = (
+    "Illegal {name} format. Input format should be a string of key and value separated by: \
     Multiple key;value pairs can be given, separated with a comma"
+)
 SDP_ERR_CONTAINERS_UNABLE = "Unable to query SOAR for containers: {error}"
 SDP_ERR_NO_CONTAINERS = "No container matched"
 SDP_ERR_CONTAINER_WRONG = "Container results are not proper: {error}"
