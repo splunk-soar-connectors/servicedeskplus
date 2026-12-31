@@ -4,7 +4,7 @@ Publisher: Splunk Inc. <br>
 Connector Version: 2.0.0 <br>
 Product Vendor: ManageEngine <br>
 Product Name: ServiceDeskPlus <br>
-Minimum Product Version: 6.3.0
+Minimum Product Version: 7.0.0
 
 This App supports a variety of ticket management actions on ManageEngine ServiceDesk Plus
 
