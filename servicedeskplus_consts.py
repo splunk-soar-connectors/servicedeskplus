@@ -1,4 +1,4 @@
-# File: servicedeskplus_consts.py
+# This source file is servicedeskplus_consts.py.
 #
 # Copyright (c) Splunk Inc., 2024-2026
 #

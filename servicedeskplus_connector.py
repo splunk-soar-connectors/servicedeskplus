@@ -1,4 +1,4 @@
-# File: servicedeskplus_connector.py
+# This source file is servicedeskplus_connector.py.
 #
 # Copyright (c) Splunk Inc., 2024-2026
 #
@@ -225,7 +225,6 @@ class ServicedeskplusConnector(BaseConnector):
         try:
             r = request_func(
                 url,
-                # auth=(username, password),  # basic authentication
                 verify=config.get("verify_server_cert", True),
                 headers=headers,
                 **kwargs,
@@ -333,11 +332,6 @@ class ServicedeskplusConnector(BaseConnector):
         """Creates artifacts for a given container based on ticket information"""
         artifacts = []
 
-        # if ticket["last_updated_time"] is None:
-        #     ticket_updated_on = None
-        # else:
-        #     ticket_updated_on = ticket["last_updated_time"]["value"]
-
         ticket_artifact = {
             "container_id": container_id,
             "name": "ticket Artifact",
@@ -350,7 +344,6 @@ class ServicedeskplusConnector(BaseConnector):
         for field in list(ticket):
             if isinstance(ticket[field], dict):
                 if field in consts.FIELDS_WITH_NAME:
-                    # self.save_progress(f"{ticket[field]}")
                     if ticket[field] is not None:
                         cef[field] = ticket[field]["name"]
 
@@ -1023,8 +1016,6 @@ class ServicedeskplusConnector(BaseConnector):
 
         else:
             return self.set_status(phantom.APP_ERROR, consts.SDP_ERR_NOT_IMPLEMENTED)
-            # self._base_url = consts.SDP_DATA_CENTERS[data_centre]['base_url']
-            # self._account_url = consts.SDP_DATA_CENTERS[data_centre]['oauth']
 
         return phantom.APP_SUCCESS
 
