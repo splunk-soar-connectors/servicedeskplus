@@ -101,7 +101,7 @@ class ServicedeskplusConnector(BaseConnector):
                     ), None
 
                 parameter = int(parameter)
-            except:
+            except BaseException:
                 return action_result.set_status(
                     phantom.APP_ERROR, consts.SDP_VALID_INT_MSG.format(param=key)
                 ), None
